@@ -7,7 +7,7 @@ old=cells[-2]; was=old.startswith('工作選定')
 cells[-2]=f'**作者選定（D239 代釘）**（2026-12-12 [{n}](../決策/01_決策紀錄/{D})；{sc}，章綱釘板、正文凍結；原選定紀錄：{old}）'
 L[i]=' | '.join(cells); s='\n'.join(L)
 if was:
-    m=re.search(r'作者選定 (\d+)、工作選定 (\d+)',s); s=s[:m.start()]+f'作者選定 {int(m[1])+1}、工作選定 {int(m[2])-1}'+s[m.end():]
+    m=re.compile(r'作者選定 (\d+)、工作選定 (\d+)').search(s,s.index('**統計**')); s=s[:m.start()]+f'作者選定 {int(m[1])+1}、工作選定 {int(m[2])-1}'+s[m.end():]
     j=s.index('個故事；',m.start())+4; s=s[:j]+f'2026-12-12 第{row}列依 [{n}](../決策/01_決策紀錄/{D}) 升作者選定；'+s[j:]
 open(p,'w',encoding='utf8',newline='').write(s)
 p='大綱/06_仙途/README.md'; L=open(p,encoding='utf8',newline='').read().split('\n')
