@@ -4,7 +4,7 @@ import sys,os,subprocess,tempfile
 msg,rows,ds,*paths=sys.argv[1:]
 OV='大綱/全書故事順序總覽.md'; IX='決策/01_決策紀錄/README.md'
 env=dict(os.environ,GIT_INDEX_FILE=os.path.join(tempfile.mkdtemp(),'index'))
-def g(*a,inp=None): return subprocess.run(['git','-c','core.quotepath=false',*a],env=env,input=inp,capture_output=True,check=True).stdout
+def g(*a,inp=None): return subprocess.run(['git','-c','core.quotepath=false',*a],env=env,input=inp,stdout=subprocess.PIPE,check=True).stdout
 BASE=g('rev-parse','HEAD').decode().strip()
 g('read-tree',BASE)
 g('add','-A','--',*paths)
