@@ -17,8 +17,11 @@ def ov(h,w):
     for r in [x for x in rows.split(',') if x and x!='-']:
         k='| %s |'%r
         i=[n for n,l in enumerate(h) if l.startswith(k)]; j=[l for l in w if l.startswith(k)]
-        assert i and j,r
-        h[i[0]]=j[0]
+        assert j,r
+        if i: h[i[0]]=j[0]
+        else:  # 新列：插在工作區前一列之後
+            p=w[w.index(j[0])-1].split(' | ')[0]+' | '
+            h.insert([n for n,l in enumerate(h) if l.startswith(p)][0]+1,j[0])
     return h
 def ix(h,w):
     for d in [x for x in ds.split(',') if x and x!='-']:
