@@ -37,5 +37,9 @@ print(g('diff','--cached','--stat',BASE).decode('utf8'))
 tree=g('write-tree').decode().strip()
 new=g('commit-tree',tree,'-p',BASE,'-F',msg).decode().strip()
 g('update-ref','-m','commit (commit_own)','refs/heads/main',new,BASE)  # HEAD 已被別人推進就會失敗，重跑即可
-subprocess.run(['git','reset','-q','--',OV,IX,*paths])
+import time  # 共用索引要跟上 HEAD；撞到 index.lock 就重試，否則別人整批提交會退回這次的改動
+for t in range(4):
+    if subprocess.run(['git','reset','-q','HEAD','--',OV,IX,*paths]).returncode==0: break
+    time.sleep(2)
+else: print('警告：共用索引沒更新，請重跑 git reset -q HEAD -- <這次的路徑>')
 print(subprocess.run(['git','push','origin','main'],capture_output=True,text=True).stderr[-400:])
