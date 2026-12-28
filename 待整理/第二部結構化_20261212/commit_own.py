@@ -2,12 +2,13 @@
 # 共用檔（總覽、決策索引）只提交自己的列，其他 session 未提交的改動留在工作區。
 import sys,os,subprocess,tempfile
 msg,rows,ds,*paths=sys.argv[1:]
+if not all(x.strip().rstrip('/') not in ('','.','*') for x in paths) or (not paths and rows=='-' and ds=='-'): sys.exit('路徑是空的或指到整個庫，不提交')
 OV='大綱/全書故事順序總覽.md'; IX='決策/01_決策紀錄/README.md'
 env=dict(os.environ,GIT_INDEX_FILE=os.path.join(tempfile.mkdtemp(),'index'))
 def g(*a,inp=None): return subprocess.run(['git','-c','core.quotepath=false',*a],env=env,input=inp,stdout=subprocess.PIPE,check=True).stdout
 BASE=g('rev-parse','HEAD').decode().strip()
 g('read-tree',BASE)
-g('add','-A','--',*paths)
+if paths: g('add','-A','--',*paths)  # 沒給路徑時 git add -A 會掃整個庫
 def put(p,fn):
     head=g('show',BASE+':'+p).decode('utf8').replace('\r\n','\n'); work=open(p,encoding='utf8',newline='').read().replace('\r\n','\n')
     new=fn(head.split('\n'),work.split('\n'))
